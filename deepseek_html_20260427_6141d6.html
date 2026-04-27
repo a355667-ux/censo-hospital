@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Censo Hospital Regional - Sistema Integral</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    :root {
+      /* ========== MODO OSCURO (default) ========== */
+      --bg: #0a0f1a;
+      --bg-secondary: #0f172a;
+      --glass: rgba(18, 24, 40, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-hover: rgba(255, 255, 255, 0.05);
+      --primary: #4f9cf9;
+      --primary-dark: #2563eb;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-heading: #f1f5f9;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-bg-solid: #1e293b;
+      --accent-pink: #ec4899;
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --input-border: rgba(255, 255, 255, 0.1);
+      --table-header-bg: rgba(79, 156, 249, 0.15);
+      --table-border: rgba(255, 255, 255, 0.05);
+      --table-hover: rgba(255, 255, 255, 0.03);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.6);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --modal-overlay-bg: rgba(0, 0, 0, 0.7);
+      --badge-text: #fff;
+      --toast-bg: #10b981;
+      --toast-text: #fff;
+      --tab-active-bg: rgba(30, 41, 59, 0.7);
+    }
+
+    /* ========== MODO CLARO ========== */
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-secondary: #e2e8f0;
+      --glass: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(0, 0, 0, 0.1);
+      --glass-hover: rgba(0, 0, 0, 0.03);
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #059669;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-heading: #0f172a;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-bg-solid: #ffffff;
+      --accent-pink: #db2777;
+      --input-bg: rgba(0, 0, 0, 0.03);
+      --input-border: rgba(0, 0, 0, 0.15);
+      --table-header-bg: rgba(37, 99, 235, 0.1);
+      --table-border: rgba(0, 0, 0, 0.06);
+      --table-hover: rgba(0, 0, 0, 0.02);
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+      --modal-overlay-bg: rgba(0, 0, 0, 0.4);
+      --badge-text: #fff;
+      --toast-bg: #059669;
+      --toast-text: #fff;
+      --tab-active-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(79, 156, 249, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(236, 72, 153, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+      overflow-x: hidden;
+      transition: background 0.4s ease, color 0.4s ease;
+    }
+
+    [data-theme="light"] body {
+      background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(37, 99, 235, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(219, 39, 119, 0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(5, 150, 105, 0.03) 0%, transparent 50%);
+    }
+
+    /* ========== TOGGLE TEMA ========== */
+    .theme-toggle {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 30px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      position: relative;
+      width: 70px;
+      height: 36px;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+    }
+    .theme-toggle:hover {
+      box-shadow: var(--shadow-lg);
+      transform: scale(1.03);
+    }
+    .theme-toggle .toggle-thumb {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      background: var(--gradient-3);
+      border-radius: 50%;
+      left: 4px;
+      transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      z-index: 1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    [data-theme="light"] .theme-toggle .toggle-thumb {
+      transform: translateX(34px);
+      background: var(--gradient-1);
+    }
+    .theme-toggle .icon-sun,
+    .theme-toggle .icon-moon {
+      flex: 1;
+      text-align: center;
+      font-size: 1rem;
+      z-index: 0;
+      transition: opacity 0.3s ease;
+    }
+    [data-theme="light"] .theme-toggle .icon-moon {
+      opacity: 0.4;
+    }
+    [data-theme="dark"] .theme-toggle .icon-sun,
+    :root:not([data-theme="light"]) .theme-toggle .icon-sun {
+      opacity: 0.4;
+    }
+    [data-theme="light"] .theme-toggle .icon-sun {
+      opacity: 1;
+    }
+    [data-theme="dark"] .theme-toggle .icon-moon,
+    :root:not([data-theme="light"]) .theme-toggle .icon-moon {
+      opacity: 1;
+    }
+
+    /* Header */
+    .header {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 16px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-logo .icon {
+      width: 45px;
+      height: 45px;
+      background: var(--gradient-1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .header-logo h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text-heading), var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-stats {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .stat-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+    }
+    .stat-badge .num {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .stat-badge .label {
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .tabs-container {
+      display: flex;
+      gap: 4px;
+      padding: 15px 30px 0;
+      flex-wrap: wrap;
+      background: rgba(0, 0, 0, 0.2);
+      border-bottom: 1px solid var(--glass-border);
+      transition: background 0.4s ease;
+    }
+    [data-theme="light"] .tabs-container {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    .tab-btn {
+      padding: 12px 22px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 12px 12px 0 0;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      position: relative;
+      white-space: nowrap;
+      letter-spacing: 0.3px;
+    }
+    .tab-btn:hover {
+      color: var(--text-heading);
+      background: var(--glass-hover);
+    }
+    .tab-btn.active {
+      color: var(--text-heading);
+      background: var(--tab-active-bg);
+      box-shadow: 0 -4px 15px rgba(79, 156, 249, 0.2);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+    }
+    .tab-btn .badge {
+      background: var(--primary);
+      color: var(--badge-text);
+      border-radius: 10px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      margin-left: 5px;
+    }
+
+    /* Main content */
+    .main-content {
+      padding: 20px 30px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .tab-content {
+      display: none;
+      animation: fadeSlideIn 0.4s ease;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Section cards */
+    .section-card {
+      background: var(--glass);
+      backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: var(--transition), background 0.4s ease;
+    }
+    .section-card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-header h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-heading);
+    }
+    .section-header h3 .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-green {
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+    .dot-blue {
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+    .dot-pink {
+      background: var(--accent-pink);
+      box-shadow: 0 0 10px var(--accent-pink);
+    }
+    .dot-yellow {
+      background: var(--warning);
+      box-shadow: 0 0 10px var(--warning);
+    }
+
+    /* Patient table */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    table th {
+      background: var(--table-header-bg);
+      padding: 12px 10px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      border-bottom: 2px solid rgba(79, 156, 249, 0.3);
+      letter-spacing: 0.5px;
+    }
+    table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--table-border);
+      vertical-align: middle;
+      color: var(--text);
+    }
+    table tbody tr {
+      transition: var(--transition);
+      cursor: default;
+    }
+    table tbody tr:hover {
+      background: var(--table-hover);
+    }
+    table tbody tr.dragging {
+      opacity: 0.5;
+      background: rgba(79, 156, 249, 0.2);
+    }
+    table tbody tr.drag-over {
+      background: rgba(16, 185, 129, 0.2);
+      outline: 2px dashed var(--success);
+    }
+
+    .cama-badge {
+      display: inline-block;
+      background: var(--gradient-1);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .servicio-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .servicio-MI {
+      background: rgba(79, 156, 249, 0.2);
+      color: #4f9cf9;
+    }
+    .servicio-CIRUGIA {
+      background: rgba(236, 72, 153, 0.2);
+      color: #ec4899;
+    }
+    .servicio-GYO {
+      background: rgba(245, 158, 11, 0.2);
+      color: #f59e0b;
+    }
+    .servicio-TYO {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+    }
+    .servicio-PEDIATRIA {
+      background: rgba(139, 92, 246, 0.2);
+      color: #8b5cf6;
+    }
+    .servicio-UCIN {
+      background: rgba(6, 182, 212, 0.2);
+      color: #06b6d4;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .btn {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: var(--transition);
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.7rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(79, 156, 249, 0.4);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      background: var(--glass-hover);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover {
+      color: var(--text-heading);
+      background: var(--glass-hover);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--modal-overlay-bg);
+      backdrop-filter: blur(5px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+    .modal {
+      background: var(--glass);
+      backdrop-filter: blur(25px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 30px;
+      width: 90%;
+      max-width: 700px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      color: var(--text);
+      transition: background 0.4s ease;
+    }
+    .modal h2 {
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+      color: var(--text-heading);
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 156, 249, 0.15);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 15px 25px;
+      border-radius: 12px;
+      font-weight: 600;
+      z-index: 300;
+      animation: slideUp 0.3s ease, fadeOut 0.3s ease 2.5s forwards;
+      box-shadow: var(--shadow-lg);
+    }
+    .toast.error {
+      background: var(--danger);
+    }
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .search-bar input,
+    .search-bar select {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 25px;
+      color: var(--text);
+      font-size: 0.9rem;
+      transition: var(--transition);
+    }
+    .search-bar input:focus,
+    .search-bar select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .search-bar select option {
+      background: var(--card-bg-solid);
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+    .empty-state .icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 12px 15px;
+      }
+      .tabs-container {
+        padding: 10px 10px 0;
+        gap: 2px;
+      }
+      .tab-btn {
+        padding: 10px 14px;
+        font-size: 0.78rem;
+      }
+      .main-content {
+        padding: 15px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      table {
+        font-size: 0.7rem;
+      }
+      table th,
+      table td {
+        padding: 6px 4px;
+      }
+    }
+
+    .draggable {
+      cursor: grab;
+    }
+    .draggable:active {
+      cursor: grabbing;
+    }
+    .highlight-new {
+      animation: highlightPulse 2s ease;
+    }
+    @keyframes highlightPulse {
+      0%,
+      100% {
+        background: transparent;
+      }
+      50% {
+        background: rgba(16, 185, 129, 0.2);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-logo">
+      <div class="icon">🏥</div>
+      <h1>Hospital Regional de Delicias · Censo Digital</h1>
+    </div>
+    <div class="header-stats">
+      <div class="stat-badge"><span class="num" id="totalPacientes">0</span><span class="label">Pacientes</span></div>
+      <div class="stat-badge"><span class="num" id="camasOcupadas">0</span><span class="label">Camas ocupadas</span></div>
+      <div class="stat-badge"><span class="num" id="camasLibres">0</span><span class="label">Camas libres</span></div>
+      <div class="theme-toggle" id="themeToggle" title="Cambiar modo claro/oscuro">
+        <span class="icon-sun">☀️</span>
+        <span class="icon-moon">🌙</span>
+        <div class="toggle-thumb"></div>
+      </div>
+      <button class="btn btn-primary" onclick="abrirModalAgregar()">+ Nuevo Ingreso</button>
+    </div>
+  </header>
+
+  <div class="tabs-container" id="tabsContainer">
+    <button class="tab-btn active" data-tab="general">📋 CENSO GENERAL <span class="badge" id="badgeGeneral">0</span></button>
+    <button class="tab-btn" data-tab="mi">🫁 Medicina Interna <span class="badge" id="badgeMI">0</span></button>
+    <button class="tab-btn" data-tab="cirugia">🔪 Cirugía General <span class="badge" id="badgeCirugia">0</span></button>
+    <button class="tab-btn" data-tab="gine">👶 Ginecología <span class="badge" id="badgeGine">0</span></button>
+    <button class="tab-btn" data-tab="trauma">🦴 Traumatología <span class="badge" id="badgeTrauma">0</span></button>
+    <button class="tab-btn" data-tab="pedia">🧒 Pediatría / UCIN <span class="badge" id="badgePedia">0</span></button>
+  </div>
+
+  <div class="main-content">
+    <!-- CENSO GENERAL -->
+    <div class="tab-content active" id="tab-general">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Buscar paciente, diagnóstico, cama..." oninput="filtrarTabla('general', this.value)">
+        <select onchange="filtrarPorArea(this.value)">
+          <option value="todas">Todas las áreas</option>
+          <option value="SALAS">SALAS</option>
+          <option value="SEMIPRIVADOS">SEMIPRIVADOS</option>
+          <option value="AISLADOS">AISLADOS</option>
+          <option value="PRIVADOS">PRIVADOS</option>
+          <option value="PEDIATRIA">PEDIATRÍA</option>
+          <option value="UCIN">UCIN</option>
+          <option value="RECUPERACION">RECUPERACIÓN</option>
+          <option value="TOCOCIRUGIA">TOCOCIRUGÍA</option>
+        </select>
+      </div>
+      <div id="contenidoGeneral"></div>
+    </div>
+
+    <!-- MEDICINA INTERNA -->
+    <div class="tab-content" id="tab-mi">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Buscar en Medicina Interna..." oninput="filtrarTabla('mi', this.value)">
+      </div>
+      <div id="contenidoMI"></div>
+    </div>
+
+    <!-- CIRUGIA GENERAL -->
+    <div class="tab-content" id="tab-cirugia">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Buscar en Cirugía..." oninput="filtrarTabla('cirugia', this.value)">
+      </div>
+      <div id="contenidoCirugia"></div>
+    </div>
+
+    <!-- GINECOLOGIA -->
+    <div class="tab-content" id="tab-gine">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Buscar en Ginecología..." oninput="filtrarTabla('gine', this.value)">
+      </div>
+      <div id="contenidoGine"></div>
+    </div>
+
+    <!-- TRAUMATOLOGIA -->
+    <div class="tab-content" id="tab-trauma">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Buscar en Traumatología..." oninput="filtrarTabla('trauma', this.value)">
+      </div>
+      <div id="contenidoTrauma"></div>
+    </div>
+
+    <!-- PEDIATRIA / UCIN -->
+    <div class="tab-content" id="tab-pedia">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Buscar en Pediatría/UCIN..." oninput="filtrarTabla('pedia', this.value)">
+      </div>
+      <div id="contenidoPedia"></div>
+    </div>
+  </div>
+
+  <!-- MODAL AGREGAR/EDITAR PACIENTE -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none;">
+    <div class="modal">
+      <h2 id="modalTitulo">➕ Nuevo Ingreso</h2>
+      <div class="form-row">
+        <div class="form-group"><label>Nombre del Paciente *</label><input type="text" id="formNombre" placeholder="Nombre completo"></div>
+        <div class="form-group"><label>Edad</label><input type="number" id="formEdad" placeholder="Edad"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Servicio *</label>
+          <select id="formServicio">
+            <option value="MEDICINA INTERNA">Medicina Interna</option>
+            <option value="CIRUGIA GENERAL">Cirugía General</option>
+            <option value="GYO">Ginecología y Obstetricia</option>
+            <option value="TYO">Traumatología y Ortopedia</option>
+            <option value="PEDIATRIA">Pediatría</option>
+            <option value="UCIN">UCIN</option>
+            <option value="ICIN">ICIN</option>
+            <option value="PSIQUIATRIA/MEDICINA INTERNA">Psiquiatría/Medicina Interna</option>
+            <option value="CIRUGIA GENERAL // CIRUGIA PLASTICA">Cirugía General / Plástica</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Cama *</label><input type="text" id="formCama" placeholder="Número o código de cama"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Área</label>
+          <select id="formArea">
+            <option value="SALAS">SALAS</option>
+            <option value="SEMIPRIVADOS">SEMIPRIVADOS</option>
+            <option value="AISLADOS">AISLADOS</option>
+            <option value="PRIVADOS">PRIVADOS</option>
+            <option value="PEDIATRIA">PEDIATRÍA</option>
+            <option value="UCIN">UCIN</option>
+            <option value="RECUPERACION">RECUPERACIÓN</option>
+            <option value="TOCOCIRUGIA">TOCOCIRUGÍA</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Fecha de Ingreso</label><input type="date" id="formFechaIngreso"></div>
+      </div>
+      <div class="form-group"><label>Diagnósticos</label><textarea id="formDiagnosticos" rows="2" placeholder="Diagnósticos..."></textarea></div>
+      <div class="form-group"><label>Laboratorios</label><textarea id="formLaboratorios" rows="3" placeholder="Resultados de laboratorio..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Grupo y RH</label><input type="text" id="formGrupoRH" placeholder="Ej: O+"></div>
+        <div class="form-group"><label>Pendientes</label><input type="text" id="formPendientes" placeholder="Pendientes o eventualidades"></div>
+      </div>
+      <div class="form-group"><label>Tratamiento</label><textarea id="formTratamiento" rows="3" placeholder="Indicaciones..."></textarea></div>
+      <input type="hidden" id="formId" value="">
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarPaciente()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer"></div>
+
+  <script>
+    // ==================== TEMA CLARO/OSCURO ====================
+    const themeToggle = document.getElementById('themeToggle');
+    const htmlElement = document.documentElement;
+
+    function setTheme(theme) {
+      htmlElement.setAttribute('data-theme', theme);
+      localStorage.setItem('censoHospitalTheme', theme);
+    }
+
+    function toggleTheme() {
+      const current = htmlElement.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      setTheme(next);
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem('censoHospitalTheme');
+      if (saved === 'light') {
+        setTheme('light');
+      } else if (saved === 'dark') {
+        setTheme('dark');
+      } else {
+        // Por defecto oscuro (sin data-theme)
+        htmlElement.removeAttribute('data-theme');
+      }
+    }
+
+    themeToggle.addEventListener('click', toggleTheme);
+    loadTheme();
+
+    // ==================== DATOS INICIALES ====================
+    let pacientes = [];
+    let idCounter = 1;
+    let historialDeshacer = [];
+
+    const datosIniciales = [
+      { cama: "2026-01-02", area: "SALAS", servicio: "CIRUGIA GENERAL",
+        nombre: "BUENO RAMONA GRADO", edad: 76, fechaIngreso: "2026-04-21", diagnosticos: "PIE DIABETICO/HIPERTENSION ARTERIAL/DM2/ERC",
+        laboratorios: "TP 14.7, INR 1.4, HB 9.60, GLUCOSA 239, CREATININA 4.20, K 5.30, NA 126", grupoRH: "",
+        pendientes: "VALORACION", tratamiento: "INSULINA GLARGINA 20 UI, CEFTRIAXONA 1 GR IV C/12H, CLINDAMICINA 600MG IV C/12H" },
+      { cama: "2026-01-05", area: "SALAS", servicio: "GYO", nombre: "MAY VALLES BERENICE", edad: 17,
+        fechaIngreso: "2026-04-24", diagnosticos: "PRIMIGESTA + PUERPERIO FISIOLOGICO INMEDIATO", laboratorios: "HB 14.60, O+",
+        grupoRH: "", pendientes: "REVALORACION", tratamiento: "CEFOTAXIMA 1 GR IV C/8H, KETOROLACO 30 MG IV C/6H" },
+      { cama: "2026-01-07", area: "SALAS", servicio: "GYO", nombre: "MEDRANO CHAIREZ VANESSA ARELI",
+        edad: 30, fechaIngreso: "2026-04-26", diagnosticos: "MULTIGESTA + PUERPERIO FISIOLOGICO INMEDIATO",
+        laboratorios: "HB 13.10, A+", grupoRH: "", pendientes: "REVALORACION",
+        tratamiento: "CEFTRIAXONA 1 GR IV C/12H, CARBETOCINA 1 AMP IM, KETOROLACO 30MG IV C/8H" },
+      { cama: "2026-02-01", area: "SALAS", servicio: "CIRUGIA GENERAL",
+        nombre: "MARTINEZ MIRANDA GUADALUPE", edad: 51, fechaIngreso: "2026-04-22",
+        diagnosticos: "PB TUMOR RENAL IZQUIERDA, PIELONEFRITIS AGUDA, DM2", laboratorios: "HB 8.9, GLU 206, CREA 1.1",
+        grupoRH: "", pendientes: "REVALORACION", tratamiento: "CEFTRIAXONA 1 g IV C/12H, PARACETAMOL 1 g IV C/8H" },
+      { cama: "2026-02-03", area: "SALAS", servicio: "TYO", nombre: "DELGADO GALINDO JESUS ALFREDO",
+        edad: 42, fechaIngreso: "2026-04-07", diagnosticos: "FRACTURA HUMERO DERECHO, POLITRAUMATISMO",
+        laboratorios: "HB 9.70, B+", grupoRH: "B+", pendientes: "REVALORACION",
+        tratamiento: "OMEPRAZOL 40 MG IV, TRAMADOL 50 MG C/8H, CEFTRIAXONA 1 GR IV C/8H" },
+      { cama: "2026-02-04", area: "SALAS", servicio: "MEDICINA INTERNA", nombre: "BARRAZA NAVARRETE JOEL",
+        edad: 43, fechaIngreso: "2026-04-22", diagnosticos: "HEPATOPATIA CRONICA CHILD PUGH B, ASCITIS SEVERA, LRA KDIGO 3",
+        laboratorios: "HB 9.60, CREA 3.20, K 6.60, NA 134", grupoRH: "", pendientes: "REVALORACION",
+        tratamiento: "FUROSEMIDE 40 MG IV C/12H, ESPIRONOLACTONA 100 MG, CEFTRIAXONA 1 GR IV" },
+      { cama: "2026-03-01", area: "SALAS", servicio: "MEDICINA INTERNA", nombre: "ESPINOZA XX HERLINDA",
+        edad: 69, fechaIngreso: "2026-04-24", diagnosticos: "CISTITIS ENFISEMATOSA, NEUMONIA, ERC AGUDIZADA, DM2, HAS",
+        laboratorios: "HB 9.4, CREA 3.6, PCR 264", grupoRH: "O+", pendientes: "VALORACION",
+        tratamiento: "MEROPENEM 500 MG IV C/12H, PARACETAMOL 1 GR IV C/8H" },
+      { cama: "21-1", area: "SEMIPRIVADOS", servicio: "TYO", nombre: "SANCHEZ TORRES GUERRERO", edad: 46,
+        fechaIngreso: "2026-04-12", diagnosticos: "FRACTURA DE RADIO Y CUBITO DESPLAZADAS Y EXPUESTAS",
+        laboratorios: "HB 10.00, O+", grupoRH: "O+", pendientes: "REVALORACION",
+        tratamiento: "KETOROLACO 30 MG IV C/8H, CEFTRIAXONA 1 GR IV C/8H, METRONIDAZOL 500 MG IV C/8H" },
+      { cama: "22-1", area: "SEMIPRIVADOS", servicio: "MEDICINA INTERNA",
+        nombre: "QUIÑONES VALDILLEZ OLGA LETICIA", edad: 58, fechaIngreso: "2026-04-19",
+        diagnosticos: "INFECCION DE TEJIDOS BLANDOS, ERC AGUDIZADA, DM2 EN DESCONTROL",
+        laboratorios: "HB 10.80, CREA 2.20, K 5.60", grupoRH: "", pendientes: "CURACION CADA 12 HRS",
+        tratamiento: "CIPROFLOXACINO 400 MG IV C/12H, FUROSEMIDE 40 MG IV C/12H, ALBUMINA 20%" },
+      { cama: "24", area: "AISLADOS", servicio: "MEDICINA INTERNA", nombre: "HERNANDEZ ISIDRO LESBIA LETICIA",
+        edad: 59, fechaIngreso: "2026-04-16", diagnosticos: "PB VIH, TBP, DM TIPO 2, ANEMIA G II",
+        laboratorios: "HB 8.70, O+", grupoRH: "O+", pendientes: "REVALORAR",
+        tratamiento: "CEFTRIAXONA 1GR IV C/12H, TMP/SMX 160/80 MG IV C/12H, FLUCONAZOL 100 MG IV" },
+      { cama: "11", area: "PRIVADOS", servicio: "MEDICINA INTERNA", nombre: "ACOSTA RAMIREZ FLORENCIO",
+        edad: 76, fechaIngreso: "2026-04-25", diagnosticos: "EVC / INFARTO AGUDO CEREBELOSO, HAS/DM2",
+        laboratorios: "HB 16.70, GLUCOSA 207", grupoRH: "", pendientes: "VALORACION",
+        tratamiento: "CLOPIDOGREL 75 MG VO, ASA 100 MG VO, ATORVASTATINA 80 MG VO" },
+      { cama: "12", area: "PRIVADOS", servicio: "CIRUGIA GENERAL // CIRUGIA PLASTICA",
+        nombre: "GOMEZ MIRANDA LAURO", edad: 79, fechaIngreso: "2026-04-25",
+        diagnosticos: "QUEMADURA TÉRMICA PROFUNDA 5-8% SCT", laboratorios: "HB 11.40, B+", grupoRH: "B+",
+        pendientes: "VALORACION", tratamiento: "KETOROLACO 30 MG IV C/8H, OMEPRAZOL 40 MG IV, CEFTRIAXONA 1 G IV C/12H" },
+      { cama: "19", area: "PEDIATRIA", servicio: "PEDIATRIA", nombre: "CANDIA MONTES MEREDITH RENATA",
+        edad: 10, fechaIngreso: "2026-04-23", diagnosticos: "NEUMONIA ADQUIRIDA EN LA COMUNIDAD",
+        laboratorios: "LEU 9.3, HB 14.1, PCR 24.9", grupoRH: "", pendientes: "REVALORACION",
+        tratamiento: "IBUPROFENO 400 MG C/8H, CEFTRIAXONA 1000 MG IV C/12H, AZITROMICINA 450 MG VO" },
+      { cama: "3", area: "UCIN", servicio: "ICIN", nombre: "SANCHEZ RAMIREZ RN HOMBRE", edad: 0,
+        fechaIngreso: "2026-04-20", diagnosticos: "RN TÉRMINO 38 SDG, SDR, ASFIXIA PERINATAL, ICTERICIA",
+        laboratorios: "HB 14.80, BT 8.1", grupoRH: "", pendientes: "VALORACION", tratamiento: "" },
+      { cama: "5", area: "UCIN", servicio: "UCIN", nombre: "MUÑOZ CARDENAS HOMBRE", edad: 0,
+        fechaIngreso: "2026-03-20", diagnosticos: "RN PRETÉRMINO 30 SDG, SEPSIS NEONATAL, DBP",
+        laboratorios: "HB 16.20", grupoRH: "", pendientes: "VALORACION", tratamiento: "NO REPORTADOS" },
+      { cama: "rec-3", area: "RECUPERACION", servicio: "GYO", nombre: "RAMIREZ SANCHEZ DULCE MARIA",
+        edad: 14, fechaIngreso: "2026-04-26", diagnosticos: "ADOLESCENTE + SANGRADO POST COITAL + DESGARRO VAGINAL",
+        laboratorios: "LEU 22.60, HB 10.90, O+", grupoRH: "O+", pendientes: "REVALORACION",
+        tratamiento: "CEFOTAXIMA 1G IV C/8H, KETOROLACO 30MG IV C/8H" },
+      { cama: "1", area: "TOCOCIRUGIA", servicio: "GYO", nombre: "GODOY CANO NOEMI AURORA", edad: 32,
+        fechaIngreso: "2026-04-25", diagnosticos: "PRIMIGESTA + ABORTO COMPLETO/ÓBITO",
+        laboratorios: "HB 13.60, O+", grupoRH: "O+", pendientes: "REVALORACION",
+        tratamiento: "CEFTRIAXONA 1 GR IV C/12H, KETOROLACO 30 MG IV C/8H" },
+    ];
+
+    function inicializarPacientes() {
+      pacientes = datosIniciales.map((d, i) => ({ id: i + 1, ...d }));
+      idCounter = pacientes.length + 1;
+      guardarEnStorage();
+    }
+
+    // ==================== PERSISTENCIA ====================
+    function guardarEnStorage() {
+      localStorage.setItem('censoHospitalPacientes', JSON.stringify(pacientes));
+      localStorage.setItem('censoHospitalIdCounter', idCounter);
+    }
+
+    function cargarDeStorage() {
+      const data = localStorage.getItem('censoHospitalPacientes');
+      if (data) {
+        pacientes = JSON.parse(data);
+        idCounter = parseInt(localStorage.getItem('censoHospitalIdCounter') || pacientes.length + 1);
+      } else {
+        inicializarPacientes();
+      }
+    }
+
+    // ==================== RENDERIZADO ====================
+    function getServicioClass(servicio) {
+      const s = servicio.toUpperCase();
+      if (s.includes('MEDICINA INTERNA') || s.includes('MI')) return 'servicio-MI';
+      if (s.includes('CIRUGIA') || s.includes('CIRU')) return 'servicio-CIRUGIA';
+      if (s.includes('GYO') || s.includes('GINE')) return 'servicio-GYO';
+      if (s.includes('TYO') || s.includes('TRAUMA')) return 'servicio-TYO';
+      if (s.includes('PEDIATRIA') || s.includes('PEDIA')) return 'servicio-PEDIATRIA';
+      if (s.includes('UCIN') || s.includes('ICIN')) return 'servicio-UCIN';
+      return '';
+    }
+
+    function renderTabla(pacientesFiltrados, contenedorId, esGeneral = false) {
+      const contenedor = document.getElementById(contenedorId);
+      if (!contenedor) return;
+      if (pacientesFiltrados.length === 0) {
+        contenedor.innerHTML =
+          `<div class="empty-state"><div class="icon">📭</div><p>No hay pacientes registrados en esta sección</p></div>`;
+        return;
+      }
+      let html = `<div class="table-wrapper"><table><thead><tr>
+        <th>Cama</th>${esGeneral ? '<th>Área</th>' : ''}<th>Servicio</th><th>Nombre</th><th>Edad</th>
+        <th>Fecha Ingreso</th><th>Diagnósticos</th><th>Grupo/RH</th><th>Pendientes</th><th>Tratamiento</th><th>Acciones</th>
+      </tr></thead><tbody>`;
+      pacientesFiltrados.forEach(p => {
+        html += `<tr data-id="${p.id}" draggable="true" class="draggable" ondragstart="dragStart(event, ${p.id})" ondragover="dragOver(event)" ondrop="dropPatient(event, ${p.id})" ondragend="dragEnd(event)">
+          <td><span class="cama-badge">${p.cama}</span></td>
+          ${esGeneral ? `<td><span class="servicio-badge">${p.area}</span></td>` : ''}
+          <td><span class="servicio-badge ${getServicioClass(p.servicio)}">${p.servicio}</span></td>
+          <td><strong>${p.nombre}</strong></td>
+          <td>${p.edad}</td>
+          <td>${p.fechaIngreso}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.diagnosticos}">${p.diagnosticos}</td>
+          <td>${p.grupoRH || '-'}</td>
+          <td>${p.pendientes || '-'}</td>
+          <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.tratamiento}">${p.tratamiento || '-'}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-sm btn-outline" onclick="editarPaciente(${p.id})" title="Editar">✏️</button>
+              <button class="btn btn-sm btn-danger" onclick="confirmarEliminar(${p.id})" title="Eliminar">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+      });
+      html += '</tbody></table></div>';
+      contenedor.innerHTML = html;
+    }
+
+    function obtenerPacientesPorServicio(servicio) {
+      const s = servicio.toUpperCase();
+      return pacientes.filter(p => {
+        const ps = p.servicio.toUpperCase();
+        if (s === 'MI' || s === 'MEDICINA INTERNA') return ps.includes('MEDICINA INTERNA') || ps.includes('PSIQUIATRIA/MEDICINA');
+        if (s === 'CIRUGIA' || s === 'CIRU') return ps.includes('CIRUGIA');
+        if (s === 'GINE' || s === 'GYO') return ps.includes('GYO') || ps.includes('GINE');
+        if (s === 'TRAUMA' || s === 'TYO') return ps.includes('TYO') || ps.includes('TRAUMA');
+        if (s === 'PEDIA' || s === 'PEDIATRIA') return ps.includes('PEDIATRIA') || ps.includes('UCIN') || ps.includes('ICIN');
+        return true;
+      });
+    }
+
+    function renderGeneral(filtroArea = 'todas', filtroTexto = '') {
+      let filtrados = pacientes;
+      if (filtroArea !== 'todas') {
+        filtrados = filtrados.filter(p => p.area === filtroArea);
+      }
+      if (filtroTexto) {
+        const t = filtroTexto.toLowerCase();
+        filtrados = filtrados.filter(p =>
+          p.nombre.toLowerCase().includes(t) || p.diagnosticos.toLowerCase().includes(t) || p.cama.toLowerCase()
+          .includes(t) || p.servicio.toLowerCase().includes(t)
+        );
+      }
+      const areas = ['SALAS', 'SEMIPRIVADOS', 'AISLADOS', 'PRIVADOS', 'PEDIATRIA', 'UCIN', 'RECUPERACION', 'TOCOCIRUGIA'];
+      let html = '';
+      areas.forEach(area => {
+        const pacsArea = filtrados.filter(p => p.area === area);
+        if (pacsArea.length > 0) {
+          const dotClass = area === 'SALAS' ? 'dot-green' : area === 'SEMIPRIVADOS' ? 'dot-blue' : area ===
+            'AISLADOS' ? 'dot-yellow' : area === 'PRIVADOS' ? 'dot-pink' : 'dot-green';
+          html +=
+            `<div class="section-card"><div class="section-header"><h3><span class="dot ${dotClass}"></span>${area} <span style="font-size:0.8rem;color:var(--text-muted);">(${pacsArea.length} pacientes)</span></h3></div>`;
+          html +=
+            `<div class="table-wrapper"><table><thead><tr><th>Cama</th><th>Servicio</th><th>Nombre</th><th>Edad</th><th>Fecha Ingreso</th><th>Diagnósticos</th><th>Grupo/RH</th><th>Pendientes</th><th>Tratamiento</th><th>Acciones</th></tr></thead><tbody>`;
+          pacsArea.forEach(p => {
+            html += `<tr data-id="${p.id}" draggable="true" class="draggable" ondragstart="dragStart(event, ${p.id})" ondragover="dragOver(event)" ondrop="dropPatient(event, ${p.id})" ondragend="dragEnd(event)">
+              <td><span class="cama-badge">${p.cama}</span></td>
+              <td><span class="servicio-badge ${getServicioClass(p.servicio)}">${p.servicio}</span></td>
+              <td><strong>${p.nombre}</strong></td>
+              <td>${p.edad}</td>
+              <td>${p.fechaIngreso}</td>
+              <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.diagnosticos}">${p.diagnosticos}</td>
+              <td>${p.grupoRH || '-'}</td>
+              <td>${p.pendientes || '-'}</td>
+              <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${p.tratamiento}">${p.tratamiento || '-'}</td>
+              <td><div class="action-btns"><button class="btn btn-sm btn-outline" onclick="editarPaciente(${p.id})">✏️</button><button class="btn btn-sm btn-danger" onclick="confirmarEliminar(${p.id})">🗑️</button></div></td>
+            </tr>`;
+          });
+          html += '</tbody></table></div></div>';
+        }
+      });
+      if (!html) html =
+        '<div class="empty-state"><div class="icon">🏥</div><p>No se encontraron pacientes</p></div>';
+      document.getElementById('contenidoGeneral').innerHTML = html;
+    }
+
+    function actualizarTodo() {
+      renderGeneral();
+      renderTabla(obtenerPacientesPorServicio('MI'), 'contenidoMI');
+      renderTabla(obtenerPacientesPorServicio('CIRUGIA'), 'contenidoCirugia');
+      renderTabla(obtenerPacientesPorServicio('GINE'), 'contenidoGine');
+      renderTabla(obtenerPacientesPorServicio('TRAUMA'), 'contenidoTrauma');
+      renderTabla(obtenerPacientesPorServicio('PEDIA'), 'contenidoPedia');
+      actualizarEstadisticas();
+      actualizarBadges();
+      guardarEnStorage();
+    }
+
+    function actualizarEstadisticas() {
+      document.getElementById('totalPacientes').textContent = pacientes.length;
+      document.getElementById('camasOcupadas').textContent = pacientes.length;
+      document.getElementById('camasLibres').textContent = 52 - pacientes.length;
+    }
+
+    function actualizarBadges() {
+      document.getElementById('badgeGeneral').textContent = pacientes.length;
+      document.getElementById('badgeMI').textContent = obtenerPacientesPorServicio('MI').length;
+      document.getElementById('badgeCirugia').textContent = obtenerPacientesPorServicio('CIRUGIA').length;
+      document.getElementById('badgeGine').textContent = obtenerPacientesPorServicio('GINE').length;
+      document.getElementById('badgeTrauma').textContent = obtenerPacientesPorServicio('TRAUMA').length;
+      document.getElementById('badgePedia').textContent = obtenerPacientesPorServicio('PEDIA').length;
+    }
+
+    function filtrarTabla(tab, texto) {
+      if (tab === 'general') {
+        renderGeneral('todas', texto);
+      } else if (tab === 'mi') {
+        let filtrados = obtenerPacientesPorServicio('MI');
+        if (texto) filtrados = filtrados.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(
+          texto.toLowerCase())));
+        renderTabla(filtrados, 'contenidoMI');
+      } else if (tab === 'cirugia') {
+        let filtrados = obtenerPacientesPorServicio('CIRUGIA');
+        if (texto) filtrados = filtrados.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(
+          texto.toLowerCase())));
+        renderTabla(filtrados, 'contenidoCirugia');
+      } else if (tab === 'gine') {
+        let filtrados = obtenerPacientesPorServicio('GINE');
+        if (texto) filtrados = filtrados.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(
+          texto.toLowerCase())));
+        renderTabla(filtrados, 'contenidoGine');
+      } else if (tab === 'trauma') {
+        let filtrados = obtenerPacientesPorServicio('TRAUMA');
+        if (texto) filtrados = filtrados.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(
+          texto.toLowerCase())));
+        renderTabla(filtrados, 'contenidoTrauma');
+      } else if (tab === 'pedia') {
+        let filtrados = obtenerPacientesPorServicio('PEDIA');
+        if (texto) filtrados = filtrados.filter(p => Object.values(p).some(v => String(v).toLowerCase().includes(
+          texto.toLowerCase())));
+        renderTabla(filtrados, 'contenidoPedia');
+      }
+    }
+
+    function filtrarPorArea(area) {
+      renderGeneral(area, '');
+    }
+
+    // ==================== MODAL ====================
+    function abrirModalAgregar() {
+      document.getElementById('modalTitulo').textContent = '➕ Nuevo Ingreso';
+      document.getElementById('formId').value = '';
+      document.getElementById('formNombre').value = '';
+      document.getElementById('formEdad').value = '';
+      document.getElementById('formServicio').value = 'MEDICINA INTERNA';
+      document.getElementById('formCama').value = '';
+      document.getElementById('formArea').value = 'SALAS';
+      document.getElementById('formFechaIngreso').value = new Date().toISOString().split('T')[0];
+      document.getElementById('formDiagnosticos').value = '';
+      document.getElementById('formLaboratorios').value = '';
+      document.getElementById('formGrupoRH').value = '';
+      document.getElementById('formPendientes').value = '';
+      document.getElementById('formTratamiento').value = '';
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function editarPaciente(id) {
+      const p = pacientes.find(p => p.id === id);
+      if (!p) return;
+      document.getElementById('modalTitulo').textContent = '✏️ Editar Paciente';
+      document.getElementById('formId').value = p.id;
+      document.getElementById('formNombre').value = p.nombre;
+      document.getElementById('formEdad').value = p.edad;
+      document.getElementById('formServicio').value = p.servicio;
+      document.getElementById('formCama').value = p.cama;
+      document.getElementById('formArea').value = p.area;
+      document.getElementById('formFechaIngreso').value = p.fechaIngreso;
+      document.getElementById('formDiagnosticos').value = p.diagnosticos;
+      document.getElementById('formLaboratorios').value = p.laboratorios;
+      document.getElementById('formGrupoRH').value = p.grupoRH;
+      document.getElementById('formPendientes').value = p.pendientes;
+      document.getElementById('formTratamiento').value = p.tratamiento;
+      document.getElementById('modalOverlay').style.display = 'flex';
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalOverlay').style.display = 'none';
+    }
+
+    function guardarPaciente() {
+      const id = document.getElementById('formId').value;
+      const nombre = document.getElementById('formNombre').value.trim();
+      const cama = document.getElementById('formCama').value.trim();
+      const servicio = document.getElementById('formServicio').value;
+      if (!nombre || !cama) {
+        mostrarToast('⚠️ Nombre y Cama son obligatorios', 'error');
+        return;
+      }
+      const datos = {
+        cama,
+        area: document.getElementById('formArea').value,
+        servicio,
+        nombre,
+        edad: parseInt(document.getElementById('formEdad').value) || 0,
+        fechaIngreso: document.getElementById('formFechaIngreso').value || new Date().toISOString().split('T')[0],
+        diagnosticos: document.getElementById('formDiagnosticos').value,
+        laboratorios: document.getElementById('formLaboratorios').value,
+        grupoRH: document.getElementById('formGrupoRH').value,
+        pendientes: document.getElementById('formPendientes').value,
+        tratamiento: document.getElementById('formTratamiento').value,
+      };
+      if (id) {
+        const idx = pacientes.findIndex(p => p.id === parseInt(id));
+        if (idx !== -1) {
+          historialDeshacer.push({ accion: 'editar', pacienteAnt: { ...pacientes[idx] }, pacienteNuevo: { ...datos,
+              id: parseInt(id) } });
+          pacientes[idx] = { ...pacientes[idx], ...datos };
+          mostrarToast('✅ Paciente actualizado correctamente');
+        }
+      } else {
+        const nuevo = { id: idCounter++, ...datos };
+        pacientes.push(nuevo);
+        historialDeshacer.push({ accion: 'agregar', paciente: { ...nuevo } });
+        mostrarToast('✅ Paciente registrado exitosamente');
+      }
+      cerrarModal();
+      actualizarTodo();
+    }
+
+    function confirmarEliminar(id) {
+      const p = pacientes.find(p => p.id === id);
+      if (!p) return;
+      if (confirm(`¿Estás seguro de eliminar a "${p.nombre}" de la cama ${p.cama}?\n\nEsta acción se puede deshacer.`)) {
+        historialDeshacer.push({ accion: 'eliminar', paciente: { ...p } });
+        pacientes = pacientes.filter(p => p.id !== id);
+        mostrarToast('🗑️ Paciente eliminado. Puedes deshacer con Ctrl+Z');
+        actualizarTodo();
+      }
+    }
+
+    function deshacerUltimaAccion() {
+      if (historialDeshacer.length === 0) {
+        mostrarToast('No hay acciones para deshacer', 'error');
+        return;
+      }
+      const ultima = historialDeshacer.pop();
+      if (ultima.accion === 'agregar') {
+        pacientes = pacientes.filter(p => p.id !== ultima.paciente.id);
+        mostrarToast('↩️ Ingreso deshecho');
+      } else if (ultima.accion === 'eliminar') {
+        pacientes.push(ultima.paciente);
+        mostrarToast('↩️ Eliminación deshecha');
+      } else if (ultima.accion === 'editar') {
+        const idx = pacientes.findIndex(p => p.id === ultima.pacienteAnt.id);
+        if (idx !== -1) pacientes[idx] = { ...ultima.pacienteAnt };
+        mostrarToast('↩️ Edición deshecha');
+      } else if (ultima.accion === 'mover') {
+        const idx = pacientes.findIndex(p => p.id === ultima.paciente.id);
+        if (idx !== -1) {
+          pacientes[idx].cama = ultima.camaAnt;
+          pacientes[idx].area = ultima.areaAnt;
+        }
+        mostrarToast('↩️ Movimiento deshecho');
+      }
+      actualizarTodo();
+    }
+
+    function mostrarToast(mensaje, tipo = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${tipo}`;
+      toast.textContent = mensaje;
+      document.getElementById('toastContainer').appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // ==================== DRAG & DROP ====================
+    let draggedId = null;
+
+    function dragStart(e, id) {
+      draggedId = id;
+      e.target.closest('tr').classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', id);
+    }
+
+    function dragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const tr = e.target.closest('tr');
+      if (tr) tr.classList.add('drag-over');
+    }
+
+    function dropPatient(e, targetId) {
+      e.preventDefault();
+      const tr = e.target.closest('tr');
+      if (tr) tr.classList.remove('drag-over');
+      if (draggedId === null || draggedId === targetId) return;
+      const origen = pacientes.find(p => p.id === draggedId);
+      const destino = pacientes.find(p => p.id === targetId);
+      if (!origen || !destino) return;
+      historialDeshacer.push({ accion: 'mover', paciente: { ...origen }, camaAnt: origen.cama, areaAnt: origen.area });
+      const tempCama = origen.cama;
+      const tempArea = origen.area;
+      origen.cama = destino.cama;
+      origen.area = destino.area;
+      destino.cama = tempCama;
+      destino.area = tempArea;
+      mostrarToast('🔄 Pacientes intercambiados de cama');
+      actualizarTodo();
+      draggedId = null;
+    }
+
+    function dragEnd(e) {
+      const tr = e.target.closest('tr');
+      if (tr) tr.classList.remove('dragging');
+      document.querySelectorAll('tr.drag-over').forEach(tr => tr.classList.remove('drag-over'));
+      draggedId = null;
+    }
+
+    // ==================== TABS ====================
+    document.getElementById('tabsContainer').addEventListener('click', function(e) {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      const tabId = 'tab-' + btn.dataset.tab;
+      document.getElementById(tabId).classList.add('active');
+      actualizarTodo();
+    });
+
+    // ==================== ATAJOS DE TECLADO ====================
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.key === 'z') {
+        e.preventDefault();
+        deshacerUltimaAccion();
+      }
+      if (e.ctrlKey && e.key === 'n') {
+        e.preventDefault();
+        abrirModalAgregar();
+      }
+      if (e.key === 'Escape') {
+        cerrarModal();
+      }
+    });
+
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) cerrarModal();
+    });
+
+    // ==================== INICIALIZACIÓN ====================
+    cargarDeStorage();
+    actualizarTodo();
+
+    console.log('🏥 Censo Hospital Regional de Delicias - Sistema Digital Inicializado');
+    console.log('🌓 Modo claro/oscuro disponible - Click en el toggle del header');
+    console.log('📋 ' + pacientes.length + ' pacientes cargados');
+    console.log('⌨️ Atajos: Ctrl+N = Nuevo ingreso | Ctrl+Z = Deshacer | Escape = Cerrar modal');
+    console.log('🖱️ Drag & Drop: Arrastra pacientes para intercambiar camas');
+  </script>
+</body>
+</html>
